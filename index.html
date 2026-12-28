@@ -33,14 +33,14 @@ button:focus-visible,input:focus{outline:3px solid #537f7080;outline-offset:2px}
 <h1>私人全景看房</h1>
 <p>输入看房口令，进入沉浸式漫游</p>
 <form id="unlock">
-<label><input id="code" aria-label="看房口令" type="password" placeholder="请输入看房口令" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64" required><button id="show" type="button">显示</button></label>
+<label><input id="code" aria-label="看房口令" type="password" placeholder="请输入看房口令" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64" required><button id="show" type="button">显示</button></label>
 <button id="go" type="submit">进入看房</button>
 <p id="state" role="status" aria-live="polite">口令只在本机使用，请勿公开转发</p>
 </form>
 </main>
 <script>
 'use strict';
-const config={"salt":"hLlXzRiUbFBof39FPwFQtA==","ivs":["jyFHuvHSxqSGWVTQ","j5zQc90tKxnn3j6L","sHjy9T6FzOzJicIU","LEPNavyvzhYNMp7Z","eirKdz58YPbtEJoc"],"files":["scene-1.bin","scene-2.bin","scene-3.bin","scene-4.bin"],"check":"iWutaf9hz8P7LGFngNfem+v5nC0z"};
+const config={"salt":"y1UYZjDqqMCrmZiZGjP4Mw==","ivs":["JSMFkIlc6YcCIyvT","8WfvUBiIOuxe4WBK","qxXC6blqbjq4ddvS","TwL7HkXOqIhX7yq1","IXPtKU0rX6/5rQ72"],"files":["scene-1.bin","scene-2.bin","scene-3.bin","scene-4.bin"],"check":"gRv+EgE7MjyYkTJZA5SrFIOCRq0j"};
 async function openTour(password,progress){
  const dec=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0))
  const enc=new TextEncoder()
@@ -54,7 +54,7 @@ async function openTour(password,progress){
  async function part(i){
   for(let attempt=0;attempt<2;attempt++){
    try{
-    const res=await fetch('./'+config.files[i],{credentials:'omit',cache:attempt?'reload':'default'})
+    const res=await fetch('./'+config.files[i]+'?v='+encodeURIComponent(config.salt),{credentials:'omit',cache:attempt?'reload':'default'})
     if(!res.ok)throw Error()
     const data=await read(i+1,await res.arrayBuffer())
     progress(++count,config.files.length)
@@ -73,7 +73,7 @@ form.onsubmit=async e=>{
  if(btn.disabled)return
  msg.className=''
  if(!window.crypto?.subtle||!window.DecompressionStream){msg.className='error';msg.textContent='请使用新版 Safari、Chrome 或 Edge 打开 HTTPS 链接';return}
- const pass=field.value.toUpperCase().replace(/[\s-]+/g,'')
+ const pass=field.value.trim()
  btn.disabled=true;msg.textContent='正在验证口令…'
  try{
   const html=await openTour(pass,(n,total)=>msg.textContent=n===total?'正在展开全景…':'加载全景 '+n+' / '+total)
