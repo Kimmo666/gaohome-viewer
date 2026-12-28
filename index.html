@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="referrer" content="no-referrer">
+<title>私人全景 · 360°</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#203e36;background:radial-gradient(ellipse at 30% 20%,#fffdf7,transparent 61%),#ece8dd;font:15px/1.65 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;display:grid;min-height:100vh;min-height:100svh;place-items:center;padding:20px}
+main{width:min(390px,100%);text-align:center}
+svg{display:block;margin:auto;color:#376355;width:112px;height:auto}
+small{display:block;margin:22px 0 10px;color:#866f4a;font:13px Georgia,serif;letter-spacing:.2em}
+h1{font:500 32px/1.45 'Songti SC','STSong',serif;letter-spacing:.13em;margin:0 0 10px}
+p{font-size:14px;color:#5d6962;margin:0}
+form{margin:32px 0 0}
+label{display:block;position:relative}
+input,button{font:inherit;font-size:16px;width:100%;height:54px;border-radius:12px}
+input{border:1px solid #b0b9ae;background:#fffefa;color:#17352c;padding:0 64px 0 16px;font-variant-numeric:tabular-nums}
+button{border:0;background:#214c40;color:white;cursor:pointer;margin-top:13px;font-weight:550;letter-spacing:.08em}
+button:hover{background:#173b31}button:disabled{opacity:.7;cursor:wait}
+button:focus-visible,input:focus{outline:3px solid #537f7080;outline-offset:2px}
+#show{position:absolute;right:2px;top:2px;height:50px;width:58px;background:none;color:#396254;margin:0;font-size:14px}
+#state{min-height:48px;font-size:13px;margin:14px 0;color:#526a5e}
+#state.error{color:#9a3820}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 136 91" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true"><circle cx="92" cy="27" r="16" fill="#c1a16d" stroke="none"/><path d="M15 70H121M24 70V41L56 17 88 41V70M16 47L56 17 96 47M39 70V49H59V70M49 49V70M68 49H78V59H68ZM88 46H111V70M30 77H106"/><path d="M104 58C159 74 107 87 68 87S-18 75 17 62" stroke="#94764e" stroke-width="1.4"/><path d="M11 61L18 61 15 68" stroke="#94764e"/></svg>
+<small>360° &nbsp; / &nbsp; PRIVATE TOUR</small>
+<h1>私人全景看房</h1>
+<p>输入看房口令，进入沉浸式漫游</p>
+<form id="unlock">
+<label><input id="code" aria-label="看房口令" type="password" placeholder="请输入看房口令" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64" required><button id="show" type="button">显示</button></label>
+<button id="go" type="submit">进入看房</button>
+<p id="state" role="status" aria-live="polite">口令只在本机使用，请勿公开转发</p>
+</form>
+</main>
+<script>
+'use strict';
+const config={"salt":"hLlXzRiUbFBof39FPwFQtA==","ivs":["jyFHuvHSxqSGWVTQ","j5zQc90tKxnn3j6L","sHjy9T6FzOzJicIU","LEPNavyvzhYNMp7Z","eirKdz58YPbtEJoc"],"files":["scene-1.bin","scene-2.bin","scene-3.bin","scene-4.bin"],"check":"iWutaf9hz8P7LGFngNfem+v5nC0z"};
+async function openTour(password,progress){
+ const dec=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0))
+ const enc=new TextEncoder()
+ const material=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey'])
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:dec(config.salt),iterations:600000},material,{name:'AES-GCM',length:256},false,['decrypt'])
+ async function read(i,bytes){
+   return crypto.subtle.decrypt({name:'AES-GCM',iv:dec(config.ivs[i]),additionalData:enc.encode('tour/'+i)},key,bytes)
+ }
+ try{await read(0,dec(config.check))}catch{throw Error('口令不正确，请核对后重试')}
+ let count=0
+ async function part(i){
+  for(let attempt=0;attempt<2;attempt++){
+   try{
+    const res=await fetch('./'+config.files[i],{credentials:'omit',cache:attempt?'reload':'default'})
+    if(!res.ok)throw Error()
+    const data=await read(i+1,await res.arrayBuffer())
+    progress(++count,config.files.length)
+    return data
+   }catch(e){if(attempt)throw Error('全景加载中断，请检查网络后重试')}
+  }
+ }
+ const parts=await Promise.all(config.files.map((_,i)=>part(i)))
+ const stream=new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))
+ return new Response(stream).text()
+}
+const by=id=>document.getElementById(id),form=by('unlock'),field=by('code'),btn=by('go'),msg=by('state')
+by('show').onclick=e=>{field.type=field.type==='text'?'password':'text';e.currentTarget.textContent=field.type==='text'?'隐藏':'显示'}
+form.onsubmit=async e=>{
+ e.preventDefault()
+ if(btn.disabled)return
+ msg.className=''
+ if(!window.crypto?.subtle||!window.DecompressionStream){msg.className='error';msg.textContent='请使用新版 Safari、Chrome 或 Edge 打开 HTTPS 链接';return}
+ const pass=field.value.toUpperCase().replace(/[\s-]+/g,'')
+ btn.disabled=true;msg.textContent='正在验证口令…'
+ try{
+  const html=await openTour(pass,(n,total)=>msg.textContent=n===total?'正在展开全景…':'加载全景 '+n+' / '+total)
+  field.value=''
+  document.open();document.write(html);document.close()
+ }catch(err){
+  msg.className='error';msg.textContent=err.message||'打开失败，请重新加载';btn.disabled=false;field.focus();field.select()
+ }
+}
+</script>
+</body></html>
