@@ -40,7 +40,7 @@ button:focus-visible,input:focus{outline:3px solid #537f7080;outline-offset:2px}
 </main>
 <script>
 'use strict';
-const config={"salt":"P2CHPpgN4Fith3BM/wtIQw==","ivs":["jWMkvksGXUdMMAoQ","DrtOJTF4H1brWJZm","0EsHaQf1R9Y1ZYHy","eqxFtbGpOCTVgIPP","jvFqR3Y8TMb+5hBU","aDo3jZtmmBgXWtSn","EocOwQygSjpSW5qr","b0vjzOCc2UAlXO7z","RJu7kQ/YV1+E22Bl"],"files":["scene-1.bin","scene-2.bin","scene-3.bin","scene-4.bin","scene-5.bin","rooms.bin","walk.bin"],"check":"MFZ865pvhkm07Qxg71oLk8mFWDe9","update":"0SpnLGf7ZHP0iRzToAByWC4v9w//U9j237qlwD7Yaz/EZOLdHbDhPxOJ6YzvmLZG16f366Ehnnkd2GeYBTAbPKydhW8BpZgH7p8RfwkzSf53JcbCZRlPM/+3zXB5i9jY2eU7zE2fxXLjgNRy+1OpEAUnqaGjN3ZBuDGvDYJx/DArLzlJl4OXFj8N9sBJXeIocJWMAyLhBEVLAJaA69d8WANzaNpG+kY4j0TI82KspwTSntKeLgfPyI8IxDJh11JPMVbC4/fvDSe9gWAKZh6mMX81fHgTLiz9C+uDJnwzDfBhLp3f4OTiZ9tTlosPFS9dtEov+T9HPj5aDm0P/9Xqg9vz0Tw="};
+const config={"salt":"P2CHPpgN4Fith3BM/wtIQw==","ivs":["jWMkvksGXUdMMAoQ","DrtOJTF4H1brWJZm","0EsHaQf1R9Y1ZYHy","eqxFtbGpOCTVgIPP","jvFqR3Y8TMb+5hBU","aDo3jZtmmBgXWtSn","EocOwQygSjpSW5qr","b0vjzOCc2UAlXO7z","RJu7kQ/YV1+E22Bl","6qd1CybPu5b4jK21"],"files":["scene-1.bin","scene-2.bin","scene-3.bin","scene-4.bin","scene-5.bin","rooms.bin","walk.bin"],"check":"MFZ865pvhkm07Qxg71oLk8mFWDe9","update":"0SpnLGf7ZHP0iRzToAByWC4v9w//U9j237qlwD7Yaz/EZOLdHbDhPxOJ6YzvmLZG16f366Ehnnkd2GeYBTAbPKydhW8BpZgH7p8RfwkzSf53JcbCZRlPM/+3zXB5i9jY2eU7zE2fxXLjgNRy+1OpEAUnqaGjN3ZBuDGvDYJx/DArLzlJl4OXFj8N9sBJXeIocJWMAyLhBEVLAJaA69d8WANzaNpG+kY4j0TI82KspwTSntKeLgfPyI8IxDJh11JPMVbC4/fvDSe9gWAKZh6mMX81fHgTLiz9C+uDJnwzDfBhLp3f4OTiZ9tTlosPFS9dtEov+T9HPj5aDm0P/9Xqg9vz0Tw=","patch":"m45UBi7h54OtaBmzCD0MgWfAKLktVyju+U2IIZrlPoEl6Xtp3e0X8EM/VKqHhAiY5rbgHgufCNmrDPfznNPlOGx+zDJrnu8ZBhOITZqtqrCDlT/Ra4iax4c62p+XgUFwUKhdtJT4FB34IcLBShB+/3QPy1aOoFHKBP2v56W7ynM2ZeSUfBCN5PebnZjm8OeyvALnCvjkiplp+urr24pczbhnoN+Zw+INa0niFwBntsoPkLxnm5D6VZm6pu9Rk80zVlrqGygd4xmvELCstwVflLEtX8ANI4BPZgoqcKx/Ca0cwcEvh6Fy6G+ndnCX5AkBITqWsw5C8ZymWItP6Y5/thq/8V0NvdYHBXne7TGLQaFZvEP5mYn29S34wtsD81IF0cfhd1uIutSHnUI11lNo2r/S6cunMaDDOJ65dPEFmdIi0FAU+5uhznl4UjM0S1Ses8p9IRCorfnD6pFQ1vCMJjt3yl0YfpkUmlH5DzHQeCDyNoj0opAmDa43z1lc4kG92WnwSHVQuGVvggJUova6x6hVivshRkch6JLzldPwLBvqLKdUVQMZ1G3PVS6VJiMqh5Auf2PAggrYKhbDLxOu6zr3IG4w5jHkcu8v5RBqQNVXxTtbK/BXbR57kQ6zTtrH7es0dnFzl/R8424jhE3/F2B0FEASPRHH6qHTb/d/5pPc7NZdaDTfgBuxQRztiX3Mw9UztF5T02D5Wzvqasx8/W3Hxsn4f2vQbDdtN/mjj4z7HhW/kl52a2I3Y8D1EN/NgkmIBGGtaSLTS9ZROOg2vaE8GSUaTvN35CHnLTGCCiWOFF56RYPcoPfptb3bgwIgWC87hwLI1OzU0Cb9+MBavOV84FqPdw0cuuwWJGWtPTFFBC06PXrpi3Gfl8P0TEEht5iA94nl+pTgOAaRNA=="};
 async function openTour(password,progress){
  const dec=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0))
  const enc=new TextEncoder()
@@ -71,6 +71,7 @@ async function openTour(password,progress){
    if(!html.includes(from))throw Error('版本不一致，请刷新页面')
    html=html.replaceAll(from,to)
  }
+ extensions.push(await read(9,dec(config.patch)))
  for(const extra of extensions){
  const delta=await new Response(new Blob([extra]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
  for(const [from,to] of delta){
