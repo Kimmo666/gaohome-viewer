@@ -40,7 +40,7 @@ button:focus-visible,input:focus{outline:3px solid #537f7080;outline-offset:2px}
 </main>
 <script>
 'use strict';
-const config={"salt":"P2CHPpgN4Fith3BM/wtIQw==","ivs":["jWMkvksGXUdMMAoQ","DrtOJTF4H1brWJZm","0EsHaQf1R9Y1ZYHy","eqxFtbGpOCTVgIPP","jvFqR3Y8TMb+5hBU","aDo3jZtmmBgXWtSn","EocOwQygSjpSW5qr","b0vjzOCc2UAlXO7z"],"files":["scene-1.bin","scene-2.bin","scene-3.bin","scene-4.bin","scene-5.bin","rooms.bin"],"check":"MFZ865pvhkm07Qxg71oLk8mFWDe9","update":"0SpnLGf7ZHP0iRzToAByWC4v9w//U9j237qlwD7Yaz/EZOLdHbDhPxOJ6YzvmLZG16f366Ehnnkd2GeYBTAbPKydhW8BpZgH7p8RfwkzSf53JcbCZRlPM/+3zXB5i9jY2eU7zE2fxXLjgNRy+1OpEAUnqaGjN3ZBuDGvDYJx/DArLzlJl4OXFj8N9sBJXeIocJWMAyLhBEVLAJaA69d8WANzaNpG+kY4j0TI82KspwTSntKeLgfPyI8IxDJh11JPMVbC4/fvDSe9gWAKZh6mMX81fHgTLiz9C+uDJnwzDfBhLp3f4OTiZ9tTlosPFS9dtEov+T9HPj5aDm0P/9Xqg9vz0Tw="};
+const config={"salt":"P2CHPpgN4Fith3BM/wtIQw==","ivs":["jWMkvksGXUdMMAoQ","DrtOJTF4H1brWJZm","0EsHaQf1R9Y1ZYHy","eqxFtbGpOCTVgIPP","jvFqR3Y8TMb+5hBU","aDo3jZtmmBgXWtSn","EocOwQygSjpSW5qr","b0vjzOCc2UAlXO7z","RJu7kQ/YV1+E22Bl"],"files":["scene-1.bin","scene-2.bin","scene-3.bin","scene-4.bin","scene-5.bin","rooms.bin","walk.bin"],"check":"MFZ865pvhkm07Qxg71oLk8mFWDe9","update":"0SpnLGf7ZHP0iRzToAByWC4v9w//U9j237qlwD7Yaz/EZOLdHbDhPxOJ6YzvmLZG16f366Ehnnkd2GeYBTAbPKydhW8BpZgH7p8RfwkzSf53JcbCZRlPM/+3zXB5i9jY2eU7zE2fxXLjgNRy+1OpEAUnqaGjN3ZBuDGvDYJx/DArLzlJl4OXFj8N9sBJXeIocJWMAyLhBEVLAJaA69d8WANzaNpG+kY4j0TI82KspwTSntKeLgfPyI8IxDJh11JPMVbC4/fvDSe9gWAKZh6mMX81fHgTLiz9C+uDJnwzDfBhLp3f4OTiZ9tTlosPFS9dtEov+T9HPj5aDm0P/9Xqg9vz0Tw="};
 async function openTour(password,progress){
  const dec=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0))
  const enc=new TextEncoder()
@@ -56,14 +56,14 @@ async function openTour(password,progress){
    try{
     const res=await fetch('./'+config.files[i]+'?v='+encodeURIComponent(config.salt),{credentials:'omit',cache:attempt?'reload':'default'})
     if(!res.ok)throw Error()
-    const data=await read(i===5?7:i+1,await res.arrayBuffer())
+    const data=await read(i>=5?i+2:i+1,await res.arrayBuffer())
     progress(++count,config.files.length)
     return data
    }catch(e){if(attempt)throw Error('全景加载中断，请检查网络后重试')}
   }
  }
  const parts=await Promise.all(config.files.map((_,i)=>part(i)))
- const extra=parts.pop()
+ const extensions=parts.splice(5)
  const stream=new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))
  let html=await new Response(stream).text()
  const update=await read(6,dec(config.update))
@@ -71,10 +71,12 @@ async function openTour(password,progress){
    if(!html.includes(from))throw Error('版本不一致，请刷新页面')
    html=html.replaceAll(from,to)
  }
+ for(const extra of extensions){
  const delta=await new Response(new Blob([extra]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
  for(const [from,to] of delta){
    if(!html.includes(from))throw Error('版本不一致，请刷新页面')
    html=html.replaceAll(from,()=>to)
+ }
  }
  return html
 }
