@@ -40,7 +40,7 @@ button:focus-visible,input:focus{outline:3px solid #537f7080;outline-offset:2px}
 </main>
 <script>
 'use strict';
-const config={"salt":"P2CHPpgN4Fith3BM/wtIQw==","ivs":["jWMkvksGXUdMMAoQ","DrtOJTF4H1brWJZm","0EsHaQf1R9Y1ZYHy","eqxFtbGpOCTVgIPP","jvFqR3Y8TMb+5hBU","aDo3jZtmmBgXWtSn"],"files":["scene-1.bin","scene-2.bin","scene-3.bin","scene-4.bin","scene-5.bin"],"check":"MFZ865pvhkm07Qxg71oLk8mFWDe9"};
+const config={"salt":"P2CHPpgN4Fith3BM/wtIQw==","ivs":["jWMkvksGXUdMMAoQ","DrtOJTF4H1brWJZm","0EsHaQf1R9Y1ZYHy","eqxFtbGpOCTVgIPP","jvFqR3Y8TMb+5hBU","aDo3jZtmmBgXWtSn","EocOwQygSjpSW5qr"],"files":["scene-1.bin","scene-2.bin","scene-3.bin","scene-4.bin","scene-5.bin"],"check":"MFZ865pvhkm07Qxg71oLk8mFWDe9","update":"0SpnLGf7ZHP0iRzToAByWC4v9w//U9j237qlwD7Yaz/EZOLdHbDhPxOJ6YzvmLZG16f366Ehnnkd2GeYBTAbPKydhW8BpZgH7p8RfwkzSf53JcbCZRlPM/+3zXB5i9jY2eU7zE2fxXLjgNRy+1OpEAUnqaGjN3ZBuDGvDYJx/DArLzlJl4OXFj8N9sBJXeIocJWMAyLhBEVLAJaA69d8WANzaNpG+kY4j0TI82KspwTSntKeLgfPyI8IxDJh11JPMVbC4/fvDSe9gWAKZh6mMX81fHgTLiz9C+uDJnwzDfBhLp3f4OTiZ9tTlosPFS9dtEov+T9HPj5aDm0P/9Xqg9vz0Tw="};
 async function openTour(password,progress){
  const dec=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0))
  const enc=new TextEncoder()
@@ -64,7 +64,13 @@ async function openTour(password,progress){
  }
  const parts=await Promise.all(config.files.map((_,i)=>part(i)))
  const stream=new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))
- return new Response(stream).text()
+ let html=await new Response(stream).text()
+ const update=await read(config.files.length+1,dec(config.update))
+ for(const [from,to] of JSON.parse(new TextDecoder().decode(update))){
+   if(!html.includes(from))throw Error('版本不一致，请刷新页面')
+   html=html.replaceAll(from,to)
+ }
+ return html
 }
 const by=id=>document.getElementById(id),form=by('unlock'),field=by('code'),btn=by('go'),msg=by('state')
 by('show').onclick=e=>{field.type=field.type==='text'?'password':'text';e.currentTarget.textContent=field.type==='text'?'隐藏':'显示'}
