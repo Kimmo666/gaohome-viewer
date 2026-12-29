@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
 <meta name="referrer" content="no-referrer">
-<title>私人全景 · 360°</title>
+<title>高家府宅 · 360°</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#203e36;background:radial-gradient(ellipse at 30% 20%,#fffdf7,transparent 61%),#ece8dd;font:15px/1.65 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;display:grid;min-height:100vh;min-height:100svh;place-items:center;padding:20px}
@@ -30,7 +30,7 @@ button:focus-visible,input:focus{outline:3px solid #537f7080;outline-offset:2px}
 <main>
 <svg viewBox="0 0 136 91" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true"><circle cx="92" cy="27" r="16" fill="#c1a16d" stroke="none"/><path d="M15 70H121M24 70V41L56 17 88 41V70M16 47L56 17 96 47M39 70V49H59V70M49 49V70M68 49H78V59H68ZM88 46H111V70M30 77H106"/><path d="M104 58C159 74 107 87 68 87S-18 75 17 62" stroke="#94764e" stroke-width="1.4"/><path d="M11 61L18 61 15 68" stroke="#94764e"/></svg>
 <small>360° &nbsp; / &nbsp; PRIVATE TOUR</small>
-<h1>私人全景看房</h1>
+<h1>高家府宅</h1>
 <p>输入看房口令，进入沉浸式漫游</p>
 <form id="unlock">
 <label><input id="code" aria-label="看房口令" type="password" placeholder="请输入看房口令" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64" required><button id="show" type="button">显示</button></label>
@@ -40,7 +40,7 @@ button:focus-visible,input:focus{outline:3px solid #537f7080;outline-offset:2px}
 </main>
 <script>
 'use strict';
-const config={"salt":"y1UYZjDqqMCrmZiZGjP4Mw==","ivs":["JSMFkIlc6YcCIyvT","8WfvUBiIOuxe4WBK","qxXC6blqbjq4ddvS","TwL7HkXOqIhX7yq1","IXPtKU0rX6/5rQ72"],"files":["scene-1.bin","scene-2.bin","scene-3.bin","scene-4.bin"],"check":"gRv+EgE7MjyYkTJZA5SrFIOCRq0j"};
+const config={"salt":"OD7mTd6lIcEuNe3WXaCG5w==","ivs":["/gXbiSuP7htSGpME","9VT2o+iD2dZJCy8Q","nok77Fbicq/9zJo3","hZPHKTzWlFRVJVNm","ihFA8cwhQzxt4pY/","se9leit4aQvjqLAT"],"files":["scene-1.bin","scene-2.bin","scene-3.bin","scene-4.bin","scene-5.bin"],"check":"R3C7B/FIPzfxRTmhv2tV/9plUWIt"};
 async function openTour(password,progress){
  const dec=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0))
  const enc=new TextEncoder()
